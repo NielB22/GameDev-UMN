@@ -1404,8 +1404,10 @@ MonoBehaviour:
   promptSize: 40
   figureSpot: {x: -3.2, y: 0, z: -2.4}
   figureAppearDelay: 1
-  faceAngle: 8
   triggerDistance: 1.6
+  aimSidePadding: 0.3
+  aimTopPadding: 0.1
+  fallbackHipsHeight: 0.5
   faceBelowTop: 0.3
   chargeSpeed: 14
   chargeAnimatorSpeed: 3
@@ -1974,7 +1976,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1800000003, guid: 5a60e958e990480899bbeb364bcb4c2b, type: 3}
       propertyPath: devMode
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1800000013, guid: 5a60e958e990480899bbeb364bcb4c2b, type: 3}
       propertyPath: m_Color.b

@@ -596,6 +596,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: UI_MainMenu
       objectReference: {fileID: 0}
+    - target: {fileID: 1900000007, guid: a428149cbfb34488ab2ba3bbd28a7593, type: 3}
+      propertyPath: choiceSlideDistance
+      value: 30
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

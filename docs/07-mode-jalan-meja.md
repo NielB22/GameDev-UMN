@@ -78,6 +78,12 @@ mengikuti pemain saat berjalan; HUD sudah terpisah dari inbox.
 | Lama blend kamera Jalan ↔ Meja | `Main Camera` → *Cinemachine Brain* → Default Blend |
 | Zona duduk (posisi & radius) | `GameSystems` → *Player Mode Controller* (terlihat sebagai lingkaran hijau saat dipilih) |
 | Teks petunjuk | `UI_HUD/WalkHints` → *Walk Hints View* |
+| Area bidikan jumpscare kepala sampai pinggang | `GameSystems` → *Lose Sequence* → **Jumpscare aim area (head to hips)**. `Aim Side Padding` awal 0.3 m per sisi, `Aim Top Padding` 0.1 m. Batas bawah mengikuti tulang Hips; model tanpa humanoid memakai `Fallback Hips Height` (awal 0.5 tinggi model). |
+| Jarak pemicu jumpscare saat terlalu dekat | `GameSystems` → *Lose Sequence* → `Trigger Distance`. Ini jalur terpisah dari area bidikan; memperlebar area tidak mengubah jarak ini. |
+
+Untuk melihat area bidikan, aktifkan **Gizmos** di Scene View dan pilih `GameSystems`.
+Kotak cyan menunjukkan area di posisi hantu menunggu dalam ruangan (`Figure Spot`).
+`Face Below Top` hanya mengatur pembingkaian wajah saat hantu menerjang kamera.
 
 ## Step 6 – Checklist uji alur penuh
 
@@ -106,6 +112,7 @@ Mainkan dari **MainMenu_Scene** (bukan langsung Gameplay) dan centang:
 - [ ] Set 80/95: lampu meja mati, sosok pindah ke lampu parkir lalu mendekati kaca, lampu jalan lebih sering berkedip & kadang padam sebentar, cahaya monitor berdenyut redup-terang, grain/chromatic/distorsi halus naik, vignette berdenyut.
 
 **Akhir shift**
+- [ ] Setelah hantu muncul di dalam ruangan, bidik kepala, dada, pinggang, atau ruang toleransi di samping tubuh untuk memicu jumpscare. Bidikan di bawah pinggang atau di luar kotak tidak memicu lewat jalur bidikan; lakukan tes dari luar `Trigger Distance` agar pemicu jarak tidak ikut aktif.
 - [ ] **Target per jam**: panel TARGET di bawah jam; mendiamkan pesan → banner oranye + Threat naik di setiap pergantian jam (01:00–05:00), sampai kalah.
 - [ ] **Mode**: NORMAL (pesan mudah → sulit) dan LEMBUR TERAKHIR (acak, lebih cepat, penalti lebih besar); angka di Cara Bermain sesuai mode.
 - [ ] Kalah (Threat 100%) **saat mode Jalan** → Rapor tampil, kursor terlihat & bisa klik.

@@ -19,7 +19,7 @@ namespace CyberWatch.Session
     ///    can already use the flashlight;
     /// 3. 2 s later a hint asks to switch on the flashlight [F] (only if it is still off);
     /// 4. once the light is on, the figure waits in the back-left corner of the office (placed while
-    ///    off screen); aiming at its face (or walking up to it) starts the jumpscare -> report.
+    ///    off screen); aiming at its upper body (or walking up to it) starts the jumpscare -> report.
     /// ShiftController calls Play(); onFinished leads to the report.
     /// </summary>
     public class LoseSequence : MonoBehaviour
@@ -50,14 +50,20 @@ namespace CyberWatch.Session
         [SerializeField] private Vector3 figureSpot = new Vector3(-3.2f, 0f, -2.4f);
         [Tooltip("The figure only appears there while that spot is out of the player's view.")]
         [SerializeField, Min(0f)] private float figureAppearDelay = 1f;
-        [Tooltip("Jumpscare when the view center is within this angle of the face (degrees).")]
-        [SerializeField, Range(1f, 30f)] private float faceAngle = 8f;
-        [Tooltip("Also triggers if the player walks this close, even without looking at the face.")]
+        [Tooltip("Also triggers if the camera comes this close horizontally, even without aiming at the figure.")]
         [SerializeField, Min(0.3f)] private float triggerDistance = 1.6f;
-        [Tooltip("Face height below the top of the model (meters).")]
-        [SerializeField, Min(0f)] private float faceBelowTop = 0.3f;
+
+        [Header("Jumpscare aim area (head to hips)")]
+        [Tooltip("Extra width/depth on each side of the upper body (meters). Does not change Trigger Distance.")]
+        [SerializeField, Min(0f)] private float aimSidePadding = 0.3f;
+        [Tooltip("Extra space above the head (meters). The lower edge stays at the hips.")]
+        [SerializeField, Min(0f)] private float aimTopPadding = 0.1f;
+        [Tooltip("Lower edge as a fraction of model height, used only if no humanoid hips bone is available.")]
+        [SerializeField, Range(0.2f, 0.8f)] private float fallbackHipsHeight = 0.5f;
 
         [Header("Jumpscare")]
+        [Tooltip("Face height below the model top, used for camera framing during the rush, not the aim area.")]
+        [SerializeField, Min(0f)] private float faceBelowTop = 0.3f;
         [Tooltip("How fast the figure rushes at the camera (m/s).")]
         [SerializeField, Min(1f)] private float chargeSpeed = 14f;
         [Tooltip("Walk animation speed while rushing (fast, unnatural).")]
@@ -86,6 +92,9 @@ namespace CyberWatch.Session
         private TMP_FontAsset font;
         private GameObject promptCanvas;
         private TMP_Text promptText;
+        private Transform aimFigure;
+        private Transform aimHips;
+        private Renderer[] aimRenderers;
 
         public bool IsPlaying { get; private set; }
 
@@ -152,7 +161,7 @@ namespace CyberWatch.Session
             // Nothing in front... the figure is now waiting in the back-left corner.
             yield return new WaitForSeconds(figureAppearDelay);
             yield return PlaceFigureUnseen();
-            yield return WaitForFaceContact();
+            yield return WaitForBodyContact();
 
             yield return Jumpscare();
             onFinished?.Invoke();
@@ -299,9 +308,9 @@ namespace CyberWatch.Session
             fig.gameObject.SetActive(true);
         }
 
-        // Stands still, always turned toward the player, until the player aims at its face
+        // Stands still, always turned toward the player, until the player aims from head to hips
         // (or walks right up to it).
-        private IEnumerator WaitForFaceContact()
+        private IEnumerator WaitForBodyContact()
         {
             Transform fig = Figure;
             if (fig == null)
@@ -313,9 +322,7 @@ namespace CyberWatch.Session
                 if (cam != null)
                 {
                     FaceCamera(fig);
-                    Vector3 face = FacePoint(fig);
-                    Vector3 toFace = face - cam.transform.position;
-                    bool aimed = Vector3.Angle(cam.transform.forward, toFace) <= faceAngle;
+                    bool aimed = IsAimingAtUpperBody(new Ray(cam.transform.position, cam.transform.forward), fig);
                     Vector3 flat = fig.position - cam.transform.position;
                     flat.y = 0f;
                     if (aimed || flat.magnitude <= triggerDistance)
@@ -324,6 +331,65 @@ namespace CyberWatch.Session
                 yield return null;
             }
         }
+
+        private bool IsAimingAtUpperBody(Ray viewRay, Transform fig) =>
+            TryGetAimBounds(fig, out Bounds area) && area.IntersectRay(viewRay);
+
+        private bool TryGetAimBounds(Transform fig, out Bounds area)
+        {
+            area = default;
+            if (fig == null) return false;
+
+            if (aimFigure != fig || aimRenderers == null)
+            {
+                aimFigure = fig;
+                aimRenderers = fig.GetComponentsInChildren<Renderer>(true);
+                aimHips = null;
+                var animator = fig.GetComponentInChildren<Animator>(true);
+                if (animator != null && animator.avatar != null && animator.avatar.isValid && animator.isHuman)
+                    aimHips = animator.GetBoneTransform(HumanBodyBones.Hips);
+            }
+
+            bool found = false;
+            foreach (Renderer r in aimRenderers)
+            {
+                if (r == null) continue;
+                if (!found) { area = r.bounds; found = true; }
+                else area.Encapsulate(r.bounds);
+            }
+            if (!found) return false;
+
+            float bottom = aimHips != null ? aimHips.position.y
+                : Mathf.Lerp(area.min.y, area.max.y, fallbackHipsHeight);
+            Vector3 min = area.min;
+            Vector3 max = area.max;
+            float side = Mathf.Max(0f, aimSidePadding);
+            min.x -= side;
+            min.z -= side;
+            min.y = Mathf.Clamp(bottom, area.min.y, area.max.y);
+            max.x += side;
+            max.z += side;
+            max.y += Mathf.Max(0f, aimTopPadding);
+            area.SetMinMax(min, max);
+            return true;
+        }
+
+#if UNITY_EDITOR
+        private void OnDrawGizmosSelected()
+        {
+            var target = silhouette != null ? silhouette : FindAnyObjectByType<ThreatSilhouette>();
+            Transform fig = target != null ? target.Figure : null;
+            if (!TryGetAimBounds(fig, out Bounds area)) return;
+            // Preview at the indoor waiting position, even while the figure is still outside/hidden.
+            area.center += figureSpot - fig.position;
+            Color previous = Gizmos.color;
+            Gizmos.color = new Color(0.2f, 0.9f, 1f, 0.08f);
+            Gizmos.DrawCube(area.center, area.size);
+            Gizmos.color = new Color(0.2f, 0.9f, 1f, 0.9f);
+            Gizmos.DrawWireCube(area.center, area.size);
+            Gizmos.color = previous;
+        }
+#endif
 
         private void FaceCamera(Transform fig)
         {
