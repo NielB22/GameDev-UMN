@@ -1,5 +1,12 @@
 {
   "dependencies": {
+    "com.pixelplacement.itween": {
+      "version": "https://github.com/PixelWizards/iTween.git#bf8fd3ddddcbf5cdf2893857cd5d0d4d0095bc4a",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "bf8fd3ddddcbf5cdf2893857cd5d0d4d0095bc4a"
+    },
     "com.unity.ai.navigation": {
       "version": "2.0.14",
       "depth": 0,

@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.pixelplacement.itween": "https://github.com/PixelWizards/iTween.git#bf8fd3ddddcbf5cdf2893857cd5d0d4d0095bc4a",
     "com.unity.ai.navigation": "2.0.14",
     "com.unity.cinemachine": "3.1.7",
     "com.unity.collab-proxy": "2.13.6",

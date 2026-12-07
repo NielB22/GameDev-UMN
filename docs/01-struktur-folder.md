@@ -17,6 +17,7 @@ Assets/
 ├── Asset_3D/       ← PIHAK KETIGA, model 3D              — read-only
 ├── Settings/       ← Setting URP & build profile (jarang diubah)
 ├── TextMesh Pro/   ← Bawaan TextMeshPro (jangan diubah)
+├── StreamingAssets/ThirdPartyNotices/ ← Lisensi library yang ikut dalam build
 └── InputSystem_Actions.inputactions   ← Aksi input (Move, Sprint, Look, Interact)
 ```
 
@@ -31,6 +32,7 @@ Assets/
 _Game/
 ├── Audio/                 Semua suara game (lihat "Audio" di bawah)
 │   ├── Ambience/          room tone, buzz neon, drone, detak jantung, riser blackout
+│   ├── Music/MainMenu/    Ambient Horror Track 01 (Cleyton Kauffman, CC0), khusus Main Menu
 │   ├── SFX/               lampu, CRT, power down, statik, senter, langkah, kursi, tempat sampah
 │   ├── UI/                klik tombol, notifikasi email
 │   └── Jumpscare/         riser, scream, statik keras, impact
@@ -51,7 +53,8 @@ _Game/
 ├── Settings/              PP_Night — profile post-process (bloom, grain, warna malam)
 ├── Shaders/               VHS.shader (dipakai renderer feature "VHS" di PC_Renderer)
 ├── Scripts/               Assembly "CyberWatch.Runtime", namespace CyberWatch.*
-│   ├── Audio/             GameAudio (volume per kategori), AmbienceAudio, FootstepAudio, UiSounds
+│   ├── Audio/             GameAudio (volume per kategori), AmbienceAudio, FootstepAudio, UiSounds,
+│   │                      MenuBackgroundMusic (loop musik khusus Main Menu)
 │   ├── Core/              GameManager, SceneLoader, SceneNames, GameDifficulty, MessageQuotaRules
 │   ├── Effects/           ScreenGlitch, VhsEffect, LightCone, GazeReaction
 │   ├── Environment/       Lampu (ThreatLightFlicker, StreetLampFlicker, MonitorGlow), CctvCamera,
@@ -82,11 +85,42 @@ Setiap scene punya folder sendiri. Subfolder dibuat **hanya bila ada isinya**
 
 ## Audio
 
-- Semua clip didaftarkan di **`_Game/Data/Audio/AudioLibrary`**. Ganti suara = tukar clip di aset itu.
+- Musik baru khusus Main Menu ditempatkan di **`_Game/Audio/Music/MainMenu/`**.
+  Musik yang dipilih: **Ambient Horror Track 01 - Cleyton Kauffman (CC0)**.
+  Catatan sumber dan lisensi ada di `Music/MainMenu/CREDITS.txt`.
+  `ambient_horror_track01.ogg` tersedia (stereo, 48 detik, sekitar 1,9 MB); import memakai
+  **Streaming / Vorbis / Quality 80 / Preserve Sample Rate / Force To Mono mati**.
+- Pemutar musik ada di **MainMenu_Scene → Audio → Music_MainMenu → Menu Background Music**.
+  Ganti clip melalui kolom **Music** dan atur **Music Volume** (awal `0.25`). Volume akhir
+  mengikuti **Master × Ambience × Music Volume**. Fade-in awal `2` detik; fade-out `0.6` detik.
+  Musik terus loop selama memilih difficulty atau kembali ke tombol awal. Setelah difficulty
+  dipilih atau Keluar ditekan, tombol dikunci dan musik meredup sebelum scene berganti/game keluar.
+  Pemutar ikut dibuang bersama Main Menu; musik tidak berlanjut ke Cinematic atau Gameplay.
+- SFX dan ambience bersama didaftarkan di **`_Game/Data/Audio/AudioLibrary`**.
+  Ganti suara = tukar clip di aset itu. Musik menu memakai referensi langsung pada komponennya
+  agar clip tersebut hanya dibutuhkan Main Menu.
 - Volume per kategori (Master, Ambience, SFX, Jumpscare, UI, suara luar) di komponen
   **Game Audio** (`GameSystems` di Gameplay, objek `Audio` di Menu/Cinematic).
 - **Mengganti file audio mereset import setting-nya.** Atur lagi: suara pendek = *Decompress On
   Load* + *Preload*; suara dari satu titik (lampu, CRT, kursi) = *Force To Mono*.
+
+## iTween pada UI Main Menu (UAS)
+
+- Dependency **`com.pixelplacement.itween`** dipasang melalui Unity Package Manager dari
+  [PixelWizards/iTween](https://github.com/PixelWizards/iTween), pada commit tetap
+  `bf8fd3ddddcbf5cdf2893857cd5d0d4d0095bc4a` (paket `1.0.0`, library iTween `2.0.10`).
+  Sumber library berada di Package Cache; jangan diedit. Assembly `CyberWatch.Runtime` mereferensikan `iTween`.
+- Implementasi ada di **`_Game/Scripts/UI/MainMenuView.cs`**, pada `iTween.ValueTo`.
+  Tombol **MULAI SHIFT** membuka pilihan difficulty dengan fade dan geseran kecil;
+  **KEMBALI** memakai transisi yang sama ke arah sebaliknya.
+- Pengaturan ada pada **UI_MainMenu → Main Menu View → iTween UI Transition**:
+  **Choice Transition Seconds** awal `0.24`, **Choice Slide Distance** awal `12` (satuan Canvas).
+  Tombol dikunci selama transisi, dan animasi memakai waktu nyata agar tetap bekerja saat time scale nol.
+- `MainButtons` dan `DifficultyButtons` beserta CanvasGroup-nya dibuat saat Play.
+  Pengujian Play: sembilan transisi, klik terlalu cepat, Kembali saat time scale nol,
+  jumlah tombol tetap enam, musik tetap berjalan, dan pilihan Normal masuk Cinematic berhasil.
+- Lisensi MIT serta pemberitahuan BSD untuk easing Robert Penner disertakan di
+  **`Assets/StreamingAssets/ThirdPartyNotices/iTween.txt`**, sehingga otomatis ikut build.
 
 ## `Assets/Asset_2D/` dan `Assets/Asset_3D/` — pihak ketiga (read-only)
 

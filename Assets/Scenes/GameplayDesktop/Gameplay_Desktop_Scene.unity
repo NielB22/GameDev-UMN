@@ -1974,7 +1974,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1800000003, guid: 5a60e958e990480899bbeb364bcb4c2b, type: 3}
       propertyPath: devMode
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1800000013, guid: 5a60e958e990480899bbeb364bcb4c2b, type: 3}
       propertyPath: m_Color.b

@@ -1,0 +1,22 @@
+MAIN MENU MUSIC
+
+Title: Ambient Horror Track 01
+Artist: Cleyton Kauffman (CleytonKauffman)
+Source: https://opengameart.org/content/ambient-horror-track-01
+License: CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+
+Included file: ambient_horror_track01.ogg
+Original ZIP entry: Ambient Horror Track 01/ambient_horror_track01.ogg
+Audio: OGG Vorbis, stereo, 44100 Hz, 48 seconds.
+The original OGG file is included without audio edits or re-encoding.
+SHA256: 0c7ac65060abfedc63ab6cdf04ecb2fb012948b6a7dff5436e96926eeabc4785
+
+Creator's description: a short, seamless loop for horror title/menu screens.
+Published duration: 48 seconds (also verified from the included OGG).
+Intended use in Cyber Watch: Night Shift: MainMenu_Scene only.
+
+Suggested credit:
+Music by Cleyton Kauffman - https://soundcloud.com/cleytonkauffman
+
+Keep this source and license record with the music asset.
