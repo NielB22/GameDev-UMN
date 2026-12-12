@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace CyberWatch.UI
 {
     /// <summary>
-    /// Main menu buttons: start a new shift, open settings, quit.
+    /// Main menu buttons: start a new shift, quit.
     /// MULAI SHIFT first swaps the buttons for the difficulty choice (NORMAL / LEMBUR TERAKHIR /
     /// KEMBALI), deliberately without any description. The choice buttons are copies of the
     /// existing ones (made at runtime), so they share the menu's style.
@@ -18,11 +18,7 @@ namespace CyberWatch.UI
     public class MainMenuView : MonoBehaviour
     {
         [SerializeField] private Button playButton;
-        [SerializeField] private Button settingsButton;
         [SerializeField] private Button quitButton;
-
-        [Tooltip("Optional. Shown/hidden by the settings button.")]
-        [SerializeField] private GameObject settingsPanel;
 
         [Header("Difficulty choice")]
         [SerializeField] private string normalLabel = "NORMAL";
@@ -47,11 +43,6 @@ namespace CyberWatch.UI
             Cursor.visible = true;
             Cursor.lockState = CursorLockMode.None;
 
-            if (settingsPanel != null)
-                settingsPanel.SetActive(false);
-            if (settingsButton != null && settingsPanel == null)
-                settingsButton.interactable = false; // enabled once the settings panel exists
-
             BuildDifficultyButtons();
             BuildChoiceGroups();
             ShowDifficultyChoice(false, animate: false);
@@ -60,7 +51,6 @@ namespace CyberWatch.UI
         private void OnEnable()
         {
             if (playButton != null) playButton.onClick.AddListener(OnPlay);
-            if (settingsButton != null) settingsButton.onClick.AddListener(OnSettings);
             if (quitButton != null) quitButton.onClick.AddListener(OnQuit);
             if (normalButton != null) normalButton.onClick.AddListener(OnNormal);
             if (hardButton != null) hardButton.onClick.AddListener(OnHard);
@@ -75,22 +65,29 @@ namespace CyberWatch.UI
                 FinishChoiceTransition();
             }
             if (playButton != null) playButton.onClick.RemoveListener(OnPlay);
-            if (settingsButton != null) settingsButton.onClick.RemoveListener(OnSettings);
             if (quitButton != null) quitButton.onClick.RemoveListener(OnQuit);
             if (normalButton != null) normalButton.onClick.RemoveListener(OnNormal);
             if (hardButton != null) hardButton.onClick.RemoveListener(OnHard);
             if (backButton != null) backButton.onClick.RemoveListener(OnBack);
         }
 
-        // Same slots as the main buttons: NORMAL where MULAI SHIFT is, LEMBUR TERAKHIR where
-        // PENGATURAN is, KEMBALI where KELUAR is.
+        // The main screen has two buttons: MULAI SHIFT on top and KELUAR right under it (placed that way
+        // in the prefab, so the editor view and Play mode look the same).
+        // The difficulty screen has three slots, evenly spaced: NORMAL where MULAI SHIFT is,
+        // LEMBUR TERAKHIR where KELUAR is, and KEMBALI one slot further down.
         private void BuildDifficultyButtons()
         {
             if (playButton == null || quitButton == null)
                 return;
+
+            Vector2 playPosition = ((RectTransform)playButton.transform).anchoredPosition;
+            Vector2 quitPosition = ((RectTransform)quitButton.transform).anchoredPosition;
+            Vector2 bottomSlot = quitPosition + (quitPosition - playPosition);
+
             normalButton = CloneButton(playButton, playButton, normalLabel);
-            hardButton = CloneButton(playButton, settingsButton != null ? settingsButton : playButton, hardLabel);
+            hardButton = CloneButton(playButton, quitButton, hardLabel);
             backButton = CloneButton(quitButton, quitButton, backLabel);
+            ((RectTransform)backButton.transform).anchoredPosition = bottomSlot;
         }
 
         private static Button CloneButton(Button style, Button slot, string label)
@@ -116,7 +113,7 @@ namespace CyberWatch.UI
             if (normalButton == null || backButton == null)
                 return;
             Transform parent = playButton.transform.parent;
-            mainChoices = CreateChoiceGroup(parent, "MainButtons", playButton, settingsButton, quitButton);
+            mainChoices = CreateChoiceGroup(parent, "MainButtons", playButton, quitButton);
             difficultyChoices = CreateChoiceGroup(parent, "DifficultyButtons", normalButton, hardButton, backButton);
         }
 
@@ -144,7 +141,6 @@ namespace CyberWatch.UI
             if (changingChoice)
                 return;
             if (playButton != null) playButton.gameObject.SetActive(!show);
-            if (settingsButton != null) settingsButton.gameObject.SetActive(!show);
             if (quitButton != null) quitButton.gameObject.SetActive(!show);
             if (normalButton != null) normalButton.gameObject.SetActive(show);
             if (hardButton != null) hardButton.gameObject.SetActive(show);
@@ -199,7 +195,6 @@ namespace CyberWatch.UI
                 Begin(GameDifficulty.Normal); // no choice buttons: start straight away
                 return;
             }
-            if (settingsPanel != null) settingsPanel.SetActive(false);
             ShowDifficultyChoice(true);
         }
 
@@ -220,12 +215,6 @@ namespace CyberWatch.UI
             SetButtonsInteractable(false);
             GameManager.Instance.Difficulty = difficulty;
             StartCoroutine(LeaveMenu(startShift: true));
-        }
-
-        private void OnSettings()
-        {
-            if (settingsPanel != null)
-                settingsPanel.SetActive(!settingsPanel.activeSelf);
         }
 
         private void OnQuit()
@@ -250,7 +239,6 @@ namespace CyberWatch.UI
         private void SetButtonsInteractable(bool value)
         {
             if (playButton != null) playButton.interactable = value;
-            if (settingsButton != null) settingsButton.interactable = value && settingsPanel != null;
             if (quitButton != null) quitButton.interactable = value;
             if (normalButton != null) normalButton.interactable = value;
             if (hardButton != null) hardButton.interactable = value;
